@@ -2,6 +2,11 @@
  * Motor de sonido: efectos (tin, campanas, tonos de respiración), ambiente de meditación
  * generado en tiempo real y voz guía. Todo se sintetiza con Web Audio, sin archivos externos.
  */
+import { Capacitor } from '@capacitor/core';
+import { TextToSpeech } from '@capacitor-community/text-to-speech';
+
+const NATIVE = Capacitor.isNativePlatform();
+
 export type Fx = 'tin' | 'tintin' | 'agudo' | 'campana' | 'larga' | 'doble' | 'cuenco' | 'tres' | 'tic' | 'sube' | 'baja';
 export type Ambient = 'cuencos-lluvia' | 'cuencos' | 'lluvia' | 'oceano' | 'silencio';
 
@@ -134,7 +139,9 @@ class AudioEngine {
   }
 
   say(text: string) {
-    if (!this.voice || !('speechSynthesis' in window)) return;
+    if (!this.voice) return;
+    if (NATIVE) { void TextToSpeech.stop().catch(() => {}); void TextToSpeech.speak({ text, lang: 'es-MX', rate: 0.95, volume: 1 }).catch(() => {}); return; }
+    if (!('speechSynthesis' in window)) return;
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
@@ -145,7 +152,10 @@ class AudioEngine {
       speechSynthesis.speak(u);
     } catch { /* sin voz */ }
   }
-  hush() { try { speechSynthesis.cancel(); } catch { /* sin voz */ } }
+  hush() {
+    if (NATIVE) { void TextToSpeech.stop().catch(() => {}); return; }
+    try { speechSynthesis.cancel(); } catch { /* sin voz */ }
+  }
 
   /* ---------- Ambiente de meditación ---------- */
   private noise(kind: 'rain' | 'ocean') {

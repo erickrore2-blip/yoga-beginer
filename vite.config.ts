@@ -2,12 +2,14 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// La app se publica en https://erickrore2-blip.github.io/yoga-beginer/
+// Web: https://erickrore2-blip.github.io/yoga-beginer/  ·  Android (Capacitor): BUILD_TARGET=android
+const android = process.env.BUILD_TARGET === 'android';
+
 export default defineConfig({
-  base: '/yoga-beginer/',
+  base: android ? './' : '/yoga-beginer/',
   plugins: [
     react(),
-    VitePWA({
+    !android && VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       workbox: {

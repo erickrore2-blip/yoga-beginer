@@ -15,19 +15,28 @@ App de yoga en casa de principiante a avanzado: un programa de 32 semanas en 6 f
 - **Limitaciones físicas**: omite automáticamente posturas de riesgo (cuello, muñecas, rodillas, espalda baja, presión alta, embarazo).
 - Funciona **sin internet** y se instala en la pantalla de inicio (PWA). El avance se guarda solo en cada teléfono.
 
-## Instalar en el celular
+## App de Android (APK)
+
+Descarga directa del último APK: https://github.com/erickrore2-blip/yoga-beginer/releases/latest/download/Respira.apk
+
+Ábrelo en el celular para instalarlo (si Android lo pide, permite *instalar apps desconocidas* para el navegador). Cada cambio en `main` compila un APK nuevo con GitHub Actions (`.github/workflows/android.yml`) y lo publica en *Releases*.
+
+Para que cada versión nueva se instale encima de la anterior sin perder el avance, guarda una llave de firma en los secretos del repositorio `ANDROID_KEYSTORE_B64` y `ANDROID_KEYSTORE_PASSWORD` (alias `respira`). Sin ellos, cada APK usa una llave temporal y hay que desinstalar la versión anterior para actualizar.
+
+## Instalar la versión web en el celular
 
 - **Android (Chrome):** abre el enlace → menú ⋮ → *Agregar a la pantalla principal* / *Instalar app*.
 - **iPhone (Safari):** abre el enlace → botón Compartir → *Agregar a inicio*.
 
 ## Desarrollo
 
-Hecha con React 19, TypeScript, Vite, Zustand, Motion y vite-plugin-pwa.
+Hecha con React 19, TypeScript, Vite, Zustand, Motion, vite-plugin-pwa y Capacitor (Android).
 
 ```bash
 npm install
 npm run dev      # servidor local
-npm run build    # compilación de producción en dist/
+npm run build          # compilación web en dist/
+npm run build:android  # compila para Android y sincroniza el proyecto android/
 ```
 
 Cada cambio en la rama `main` se compila con GitHub Actions y se publica en la rama `gh-pages` (`.github/workflows/deploy.yml`). En *Settings → Pages* la fuente es *Deploy from a branch → gh-pages / (root)*.
