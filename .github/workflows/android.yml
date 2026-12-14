@@ -48,7 +48,8 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee "$RUNNER_TEMP/gradle.log"
       - run: cp android/app/build/outputs/apk/release/app-release.apk Respira.apk
       - uses: actions/upload-artifact@v4
         with:
@@ -64,3 +65,10 @@ jobs:
             Si al actualizar Android dice que la app no se puede instalar, desinstala la versión anterior primero.
           files: Respira.apk
           make_latest: true
+      - name: Guardar registro del error
+        if: failure()
+        run: |
+          mkdir -p /tmp/logs && tail -n 300 "$RUNNER_TEMP/gradle.log" > /tmp/logs/gradle.log || true
+          cd /tmp/logs && git init -q -b ci-logs && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Registro del error de compilación"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ci-logs
