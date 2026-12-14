@@ -30,7 +30,7 @@ npm run dev      # servidor local
 npm run build    # compilación de producción en dist/
 ```
 
-Cada cambio en la rama `main` se publica automáticamente en GitHub Pages con GitHub Actions (`.github/workflows/deploy.yml`).
+Cada cambio en la rama `main` se compila con GitHub Actions y se publica en la rama `gh-pages` (`.github/workflows/deploy.yml`). En *Settings → Pages* la fuente es *Deploy from a branch → gh-pages / (root)*.
 
 ### Estructura
 
